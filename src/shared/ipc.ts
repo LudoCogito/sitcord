@@ -58,5 +58,9 @@ export const IPC = {
   // Critical-error channel: main pushes a report; renderer submits one back.
   ERROR_REPORT: 'error:report',
   ERROR_SUBMIT: 'error:submit',
-  ERROR_DISMISS: 'error:dismiss'
+  ERROR_DISMISS: 'error:dismiss',
+  // Pushed by main when the window is minimized (true) or restored (false), so
+  // the renderer can suppress gamepad input while parked. Separate from
+  // visibilityState, which stays 'visible' on macOS when minimized.
+  WINDOW_PARKED: 'window:parked'
 } as const

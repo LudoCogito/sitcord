@@ -65,8 +65,8 @@ describe('buildLegend', () => {
     // Volume: hold a bumper + d-pad ◀/▶ (mic on LB, Discord on RB).
     expect(labels).toContain('Mic volume')
     expect(labels).toContain('Discord volume')
-    expect(entries.find((e) => e.label === 'Mic volume')?.icon).toBe('LB+◀▶')
-    expect(entries.find((e) => e.label === 'Discord volume')?.icon).toBe('RB+◀▶')
+    expect(entries.find((e) => e.label === 'Mic volume')?.icon).toBe('LB+D◀▶')
+    expect(entries.find((e) => e.label === 'Discord volume')?.icon).toBe('RB+D◀▶')
   })
 
   it('maps Join to the cross glyph on playstation', () => {

@@ -85,6 +85,11 @@ let helpOpen = false
 let currentError: ErrorReport | null = null
 let errorOpen = false
 
+// True while the window is minimized to the Dock/taskbar. visibilityState stays
+// 'visible' on macOS when minimized (unlike hide()), so we track this separately
+// via an IPC push from the main process on minimize/restore events.
+let windowParked = false
+
 // Which row index currently carries the `.selected` highlight in the live DOM.
 // Lets a pure selection move relocate the highlight in place (moveSelection)
 // instead of rebuilding the whole list — the rebuild was firing ~35x/sec during
@@ -523,8 +528,8 @@ function renderVolumeBar(): HTMLElement {
   const bar = document.createElement('div')
   bar.className = 'volume-bar'
   const g = glyphsFor(detectConnectedController())
-  bar.appendChild(volumeControl('input', `${g.lb}+◀▶`, state.inputVolume))
-  bar.appendChild(volumeControl('output', `${g.rb}+◀▶`, state.outputVolume))
+  bar.appendChild(volumeControl('input', `${g.lb}+D◀▶`, state.inputVolume))
+  bar.appendChild(volumeControl('output', `${g.rb}+D◀▶`, state.outputVolume))
   return bar
 }
 
@@ -855,7 +860,7 @@ function handleAction(action: InputAction): void {
   // chord can bring the window back, but every other gamepad button must be
   // ignored — otherwise B in-game disconnects voice while the window is hidden.
   if (
-    document.visibilityState === 'hidden' &&
+    (document.visibilityState === 'hidden' || windowParked) &&
     action.type !== 'toggleVisibility' &&
     action.type !== 'minimize'
   )
@@ -1019,6 +1024,9 @@ function handleAction(action: InputAction): void {
 }
 
 window.api.onErrorReport((report) => showError(report))
+window.api.onWindowParked((parked) => {
+  windowParked = parked
+})
 
 window.api.onUpdateStatus((next) => {
   updateStatus = next

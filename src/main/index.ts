@@ -258,6 +258,17 @@ function createWindow(store: AppStore): BrowserWindow {
     store.setWindowBounds(win.getBounds())
   })
 
+  // Let the renderer know when the window parks in the Dock (minimize) or
+  // comes back (restore), so it can suppress gamepad input while parked.
+  // visibilityState alone isn't enough: on macOS it stays 'visible' when
+  // minimized (unlike hide(), which does set visibilityState to 'hidden').
+  win.on('minimize', () => {
+    if (!win.isDestroyed()) win.webContents.send(IPC.WINDOW_PARKED, true)
+  })
+  win.on('restore', () => {
+    if (!win.isDestroyed()) win.webContents.send(IPC.WINDOW_PARKED, false)
+  })
+
   // Replay the latest service state to this window once its renderer loads, so a
   // reopened window picks up the live connection instead of showing "connecting".
   win.webContents.on('did-finish-load', () => {

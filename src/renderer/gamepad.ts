@@ -182,8 +182,23 @@ export function startGamepadLoop(
       for (const gamepad of navigator.getGamepads()) {
         if (!gamepad) continue
 
-        fireOnPress(gamepad, BUTTON_DPAD_UP, { type: 'nav', action: 'UP' })
-        fireOnPress(gamepad, BUTTON_DPAD_DOWN, { type: 'nav', action: 'DOWN' })
+        // D-pad up/down: nav when RT not held; zoom in/out when RT held.
+        // wasPressed is always written so releasing RT mid-dpad doesn't spuriously
+        // re-fire the action on the next frame.
+        const rtHeld = pressed(gamepad, BUTTON_RIGHT_TRIGGER)
+        const dpadUp = pressed(gamepad, BUTTON_DPAD_UP)
+        const dpadDown = pressed(gamepad, BUTTON_DPAD_DOWN)
+        const dpadUpKey = `${gamepad.index}:${BUTTON_DPAD_UP}`
+        const dpadDownKey = `${gamepad.index}:${BUTTON_DPAD_DOWN}`
+        if (rtHeld) {
+          if (dpadUp && !wasPressed.get(dpadUpKey)) onAction({ type: 'zoom', direction: 'in' })
+          if (dpadDown && !wasPressed.get(dpadDownKey)) onAction({ type: 'zoom', direction: 'out' })
+        } else {
+          if (dpadUp && !wasPressed.get(dpadUpKey)) onAction({ type: 'nav', action: 'UP' })
+          if (dpadDown && !wasPressed.get(dpadDownKey)) onAction({ type: 'nav', action: 'DOWN' })
+        }
+        wasPressed.set(dpadUpKey, dpadUp)
+        wasPressed.set(dpadDownKey, dpadDown)
         // Bumpers: solo tap = group nav (on release); held + d-pad ◀/▶ = volume.
         pollBumper(gamepad, now, BUTTON_LEFT_BUMPER, 'input', 'GROUP_PREV')
         pollBumper(gamepad, now, BUTTON_RIGHT_BUMPER, 'output', 'GROUP_NEXT')
@@ -192,24 +207,13 @@ export function startGamepadLoop(
         fireOnPress(gamepad, BUTTON_B, { type: 'disconnect' })
         fireOnPress(gamepad, BUTTON_X, { type: 'toggleMute' })
         fireOnPress(gamepad, BUTTON_Y, { type: 'toggleDeafen' })
-        // LT+RT simultaneously = collapse/expand all server groups. Checked first
-        // so the chord consumes both triggers — the individual zoom actions do not
-        // fire on a chord frame.
+        // LT+RT simultaneously = collapse/expand all server groups.
         const collapseChord =
           pressed(gamepad, BUTTON_LEFT_TRIGGER) && pressed(gamepad, BUTTON_RIGHT_TRIGGER)
         const collapseChordKey = `${gamepad.index}:collapseChord`
         if (collapseChord && !wasPressed.get(collapseChordKey))
           onAction({ type: 'toggleCollapseAll' })
         wasPressed.set(collapseChordKey, collapseChord)
-        if (!collapseChord) {
-          fireOnPress(gamepad, BUTTON_LEFT_TRIGGER, { type: 'zoom', direction: 'out' })
-          fireOnPress(gamepad, BUTTON_RIGHT_TRIGGER, { type: 'zoom', direction: 'in' })
-        } else {
-          // Keep per-button state current so releasing from the chord does not
-          // produce a spurious zoom on the first non-chord frame.
-          wasPressed.set(`${gamepad.index}:${BUTTON_LEFT_TRIGGER}`, true)
-          wasPressed.set(`${gamepad.index}:${BUTTON_RIGHT_TRIGGER}`, true)
-        }
         fireOnPress(gamepad, BUTTON_START, { type: 'toggleFavorite' })
         fireOnPress(gamepad, BUTTON_SELECT, { type: 'toggleHelp' })
 

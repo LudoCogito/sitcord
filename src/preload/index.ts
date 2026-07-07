@@ -11,6 +11,9 @@ const api = {
   onErrorReport(callback: (report: ErrorReport) => void): void {
     ipcRenderer.on(IPC.ERROR_REPORT, (_event, report: ErrorReport) => callback(report))
   },
+  onWindowParked(callback: (parked: boolean) => void): void {
+    ipcRenderer.on(IPC.WINDOW_PARKED, (_event, parked: boolean) => callback(parked))
+  },
   submitErrorReport(report: ErrorReport): Promise<void> {
     return ipcRenderer.invoke(IPC.ERROR_SUBMIT, report)
   },
