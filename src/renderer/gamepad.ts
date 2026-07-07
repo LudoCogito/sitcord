@@ -15,6 +15,7 @@ export type InputAction =
   | { type: 'toggleHelp' }
   | { type: 'zoom'; direction: 'in' | 'out' | 'reset' }
   | { type: 'adjustVolume'; target: VolumeTarget; direction: 'up' | 'down' }
+  | { type: 'toggleCollapseAll' }
 
 export type InputHandler = (action: InputAction) => void
 
@@ -191,8 +192,19 @@ export function startGamepadLoop(
         fireOnPress(gamepad, BUTTON_B, { type: 'disconnect' })
         fireOnPress(gamepad, BUTTON_X, { type: 'toggleMute' })
         fireOnPress(gamepad, BUTTON_Y, { type: 'toggleDeafen' })
-        fireOnPress(gamepad, BUTTON_LEFT_TRIGGER, { type: 'zoom', direction: 'out' })
-        fireOnPress(gamepad, BUTTON_RIGHT_TRIGGER, { type: 'zoom', direction: 'in' })
+        // LT+RT simultaneously = collapse/expand all server groups. Checked first
+        // so the chord consumes both triggers — the individual zoom actions do not
+        // fire on a chord frame.
+        const collapseChord =
+          pressed(gamepad, BUTTON_LEFT_TRIGGER) && pressed(gamepad, BUTTON_RIGHT_TRIGGER)
+        const collapseChordKey = `${gamepad.index}:collapseChord`
+        if (collapseChord && !wasPressed.get(collapseChordKey))
+          onAction({ type: 'toggleCollapseAll' })
+        wasPressed.set(collapseChordKey, collapseChord)
+        if (!collapseChord) {
+          fireOnPress(gamepad, BUTTON_LEFT_TRIGGER, { type: 'zoom', direction: 'out' })
+          fireOnPress(gamepad, BUTTON_RIGHT_TRIGGER, { type: 'zoom', direction: 'in' })
+        }
         fireOnPress(gamepad, BUTTON_START, { type: 'toggleFavorite' })
         fireOnPress(gamepad, BUTTON_SELECT, { type: 'toggleHelp' })
 
@@ -250,6 +262,7 @@ const KEY_ACTIONS: Record<string, InputAction> = {
   y: { type: 'toggleDeafen' },
   f: { type: 'toggleFavorite' },
   h: { type: 'toggleHelp' },
+  c: { type: 'toggleCollapseAll' },
   Tab: { type: 'toggleVisibility' },
   '-': { type: 'zoom', direction: 'out' },
   '=': { type: 'zoom', direction: 'in' },

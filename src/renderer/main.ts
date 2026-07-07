@@ -15,6 +15,7 @@ import { updateIndicator } from './update-indicator'
 import { stepVolume, VOLUME_RANGES, type VolumeTarget } from '../shared/volume'
 import type { AppState, UpdateStatus, ErrorReport } from '../shared/ipc'
 import { buildErrorReport } from '../shared/error-report'
+import { toggleCollapseAll } from './collapse'
 
 // Root font size at scale 1.0; the rem-based stylesheet scales off this so the
 // whole UI grows/shrinks together for 10-foot/Big Picture viewing.
@@ -1003,6 +1004,15 @@ function handleAction(action: InputAction): void {
       const next = stepVolume(current, action.direction, action.target)
       if (action.target === 'input') void window.api.setInputVolume(next).catch(() => {})
       else void window.api.setOutputVolume(next).catch(() => {})
+      break
+    }
+    case 'toggleCollapseAll': {
+      const allGuildIds = state.groups.map((g) => g.guildId)
+      const next = toggleCollapseAll(allGuildIds, collapsed)
+      collapsed.clear()
+      for (const id of next) collapsed.add(id)
+      saveJson(COLLAPSED_STORAGE_KEY, [...collapsed])
+      render()
       break
     }
   }

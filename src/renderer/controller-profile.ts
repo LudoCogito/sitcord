@@ -105,6 +105,7 @@ export function buildLegend(kind: ControllerKind, mode: 'menu' | 'channels'): Le
     { icon: g.a, label: 'Hold: reorder server' },
     { icon: g.start, label: 'Favorite' },
     zoom,
+    { icon: `${g.lt}+${g.rt}`, label: 'Collapse all' },
     showHide
   ]
 }

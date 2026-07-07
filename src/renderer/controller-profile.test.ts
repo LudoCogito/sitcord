@@ -85,6 +85,17 @@ describe('buildLegend', () => {
       'L1+R3'
     )
   })
+
+  it('shows the LT+RT collapse-all chord in channels mode', () => {
+    const entries = buildLegend('xbox', 'channels')
+    const labels = entries.map((e) => e.label)
+    expect(labels).toContain('Collapse all')
+    expect(entries.find((e) => e.label === 'Collapse all')?.icon).toBe('LT+RT')
+    // PlayStation uses L2+R2 naming
+    expect(
+      buildLegend('playstation', 'channels').find((e) => e.label === 'Collapse all')?.icon
+    ).toBe('L2+R2')
+  })
 })
 
 describe('settingsChip', () => {
