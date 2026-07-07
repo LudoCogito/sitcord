@@ -98,8 +98,8 @@ export function buildLegend(kind: ControllerKind, mode: 'menu' | 'channels'): Le
     { icon: g.y, label: 'Deafen' },
     // Hold a bumper and tap the d-pad left/right to slide the mic / Discord
     // volume; the bumper on its own still hops between servers.
-    { icon: `${g.lb} ◀▶`, label: 'Mic volume' },
-    { icon: `${g.rb} ◀▶`, label: 'Discord volume' },
+    { icon: `${g.lb}+◀▶`, label: 'Mic volume' },
+    { icon: `${g.rb}+◀▶`, label: 'Discord volume' },
     // Hold the same button as Join: on a server header it picks the server up to
     // reorder it (Up/Down to move, press again to drop).
     { icon: g.a, label: 'Hold: reorder server' },

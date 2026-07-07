@@ -522,8 +522,8 @@ function renderVolumeBar(): HTMLElement {
   const bar = document.createElement('div')
   bar.className = 'volume-bar'
   const g = glyphsFor(detectConnectedController())
-  bar.appendChild(volumeControl('input', `${g.lb} ◀▶`, state.inputVolume))
-  bar.appendChild(volumeControl('output', `${g.rb} ◀▶`, state.outputVolume))
+  bar.appendChild(volumeControl('input', `${g.lb}+◀▶`, state.inputVolume))
+  bar.appendChild(volumeControl('output', `${g.rb}+◀▶`, state.outputVolume))
   return bar
 }
 
