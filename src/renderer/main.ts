@@ -849,6 +849,17 @@ function selectedRow(): Row | null {
 }
 
 function handleAction(action: InputAction): void {
+  // Suppress all actions except the window-summon chords while the window is
+  // parked. The rAF loop keeps running (backgroundThrottling: false) so the
+  // chord can bring the window back, but every other gamepad button must be
+  // ignored — otherwise B in-game disconnects voice while the window is hidden.
+  if (
+    document.visibilityState === 'hidden' &&
+    action.type !== 'toggleVisibility' &&
+    action.type !== 'minimize'
+  )
+    return
+
   // The error drawer is the top modal layer: while open, A submits the report,
   // B/Esc dismisses, and everything else is swallowed.
   if (errorOpen) {
