@@ -204,6 +204,11 @@ export function startGamepadLoop(
         if (!collapseChord) {
           fireOnPress(gamepad, BUTTON_LEFT_TRIGGER, { type: 'zoom', direction: 'out' })
           fireOnPress(gamepad, BUTTON_RIGHT_TRIGGER, { type: 'zoom', direction: 'in' })
+        } else {
+          // Keep per-button state current so releasing from the chord does not
+          // produce a spurious zoom on the first non-chord frame.
+          wasPressed.set(`${gamepad.index}:${BUTTON_LEFT_TRIGGER}`, true)
+          wasPressed.set(`${gamepad.index}:${BUTTON_RIGHT_TRIGGER}`, true)
         }
         fireOnPress(gamepad, BUTTON_START, { type: 'toggleFavorite' })
         fireOnPress(gamepad, BUTTON_SELECT, { type: 'toggleHelp' })
