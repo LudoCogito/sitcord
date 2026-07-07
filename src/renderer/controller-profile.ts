@@ -84,7 +84,7 @@ export function glyphsFor(kind: ControllerKind): ButtonGlyphs {
  */
 export function buildLegend(kind: ControllerKind, mode: 'menu' | 'channels'): LegendEntry[] {
   const g = glyphsFor(kind)
-  const zoom = { icon: `${g.rt}+D↑↓`, label: 'Zoom' }
+  const zoom = { icon: `${g.rt}+D▲▼`, label: 'Zoom' }
   const showHide = { icon: `${g.lb}+${g.r3}`, label: 'Show/Hide' }
 
   if (mode === 'menu') {
