@@ -14,6 +14,12 @@ const api = {
   onWindowParked(callback: (parked: boolean) => void): void {
     ipcRenderer.on(IPC.WINDOW_PARKED, (_event, parked: boolean) => callback(parked))
   },
+  collapseToggle(): Promise<void> {
+    return ipcRenderer.invoke(IPC.WINDOW_COLLAPSE_TOGGLE)
+  },
+  onWindowCollapsed(callback: (collapsed: boolean) => void): void {
+    ipcRenderer.on(IPC.WINDOW_COLLAPSED, (_event, collapsed: boolean) => callback(collapsed))
+  },
   submitErrorReport(report: ErrorReport): Promise<void> {
     return ipcRenderer.invoke(IPC.ERROR_SUBMIT, report)
   },

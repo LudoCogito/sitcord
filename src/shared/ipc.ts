@@ -62,5 +62,9 @@ export const IPC = {
   // Pushed by main when the window is minimized (true) or restored (false), so
   // the renderer can suppress gamepad input while parked. Separate from
   // visibilityState, which stays 'visible' on macOS when minimized.
-  WINDOW_PARKED: 'window:parked'
+  WINDOW_PARKED: 'window:parked',
+  // Collapse/expand the window to/from the 52px status dot.
+  WINDOW_COLLAPSE_TOGGLE: 'window:collapseToggle',
+  // Pushed by main after each collapse/expand: true = dot, false = full UI.
+  WINDOW_COLLAPSED: 'window:collapsed'
 } as const
