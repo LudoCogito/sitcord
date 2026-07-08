@@ -697,3 +697,14 @@ body {
   font-size: 0.62rem;
   color: var(--fg);
 }
+
+/* Collapsed-dot mode: a 52×52 full-viewport block colored by connection status. */
+.dot {
+  width: 100vw;
+  height: 100vh;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.dot--connected { background: #23a559; }
+.dot--connecting { background: #f0b232; }
+.dot--disconnected { background: #4e5058; }

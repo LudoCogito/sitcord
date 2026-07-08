@@ -89,6 +89,8 @@ let errorOpen = false
 // 'visible' on macOS when minimized (unlike hide()), so we track this separately
 // via an IPC push from the main process on minimize/restore events.
 let windowParked = false
+// True while the window is in its 52px dot form (main process sent WINDOW_COLLAPSED:true).
+let windowCollapsed = false
 
 // Which row index currently carries the `.selected` highlight in the live DOM.
 // Lets a pure selection move relocate the highlight in place (moveSelection)
@@ -746,7 +748,21 @@ function renderMenu(): HTMLElement {
   return wrap
 }
 
+function renderDot(): void {
+  const app = document.getElementById('app')
+  if (!app) return
+  app.innerHTML = ''
+  const dot = document.createElement('div')
+  dot.className = `dot dot--${state.status}`
+  dot.addEventListener('click', () => void window.api.collapseToggle().catch(() => {}))
+  app.appendChild(dot)
+}
+
 function render(): void {
+  if (windowCollapsed) {
+    renderDot()
+    return
+  }
   clampSelection()
 
   const app = document.getElementById('app')
@@ -860,7 +876,7 @@ function handleAction(action: InputAction): void {
   // chord can bring the window back, but every other gamepad button must be
   // ignored — otherwise B in-game disconnects voice while the window is hidden.
   if (
-    (document.visibilityState === 'hidden' || windowParked) &&
+    (document.visibilityState === 'hidden' || windowParked || windowCollapsed) &&
     action.type !== 'toggleVisibility' &&
     action.type !== 'minimize'
   )
@@ -903,7 +919,7 @@ function handleAction(action: InputAction): void {
         void window.api.toggleVisibility().catch(() => {})
         return
       case 'minimize':
-        void window.api.minimize().catch(() => {})
+        void window.api.collapseToggle().catch(() => {})
         return
       default:
         return
@@ -943,7 +959,7 @@ function handleAction(action: InputAction): void {
         void window.api.toggleVisibility().catch(() => {})
         return
       case 'minimize':
-        void window.api.minimize().catch(() => {})
+        void window.api.collapseToggle().catch(() => {})
         return
       default:
         return
@@ -998,7 +1014,7 @@ function handleAction(action: InputAction): void {
       void window.api.toggleVisibility().catch(() => {})
       break
     case 'minimize':
-      void window.api.minimize().catch(() => {})
+      void window.api.collapseToggle().catch(() => {})
       break
     case 'zoom':
       scale = adjustScale(scale, action.direction)
@@ -1026,6 +1042,10 @@ function handleAction(action: InputAction): void {
 window.api.onErrorReport((report) => showError(report))
 window.api.onWindowParked((parked) => {
   windowParked = parked
+})
+window.api.onWindowCollapsed((collapsed) => {
+  windowCollapsed = collapsed
+  render()
 })
 
 window.api.onUpdateStatus((next) => {
