@@ -30,6 +30,17 @@ function loadScale(): number {
   return Number.isFinite(stored) && stored > 0 ? stored : 1
 }
 
+const PARK_MODE_KEY = 'parkMode'
+type ParkMode = 'dot' | 'minimize'
+
+function loadParkMode(): ParkMode {
+  return localStorage.getItem(PARK_MODE_KEY) === 'minimize' ? 'minimize' : 'dot'
+}
+
+function saveParkMode(mode: ParkMode): void {
+  localStorage.setItem(PARK_MODE_KEY, mode)
+}
+
 let scale = loadScale()
 
 // Read a persisted string[] from localStorage, tolerating missing/corrupt data.
@@ -619,6 +630,48 @@ function renderHelpDrawer(mode: 'menu' | 'channels'): HTMLElement {
   }
   panel.appendChild(listEl)
 
+  const parkSectionLabel = document.createElement('div')
+  parkSectionLabel.className = 'help-section-label'
+  parkSectionLabel.textContent = 'When parked'
+  panel.appendChild(parkSectionLabel)
+
+  const currentParkMode = loadParkMode()
+  for (const opt of [
+    { value: 'dot' as ParkMode, label: 'Collapse to dot' },
+    { value: 'minimize' as ParkMode, label: 'Minimize' }
+  ]) {
+    const row = document.createElement('div')
+    row.className = 'help-row'
+    row.style.cursor = 'pointer'
+
+    const icon = document.createElement('span')
+    icon.className = 'legend-icon'
+    icon.textContent = currentParkMode === opt.value ? '●' : '○'
+
+    const label = document.createElement('span')
+    label.className = 'help-label'
+    label.textContent = opt.label
+
+    row.append(icon, label)
+    row.addEventListener('click', (e) => {
+      e.stopPropagation()
+      saveParkMode(opt.value)
+      // Rebuild the drawer in place; renderHelpDrawer re-applies .open when helpOpen is true.
+      document.querySelector('.help-backdrop')?.replaceWith(
+        renderHelpDrawer(isMenuMode() ? 'menu' : 'channels')
+      )
+    })
+    panel.appendChild(row)
+
+    if (opt.value === 'minimize' && currentParkMode === 'minimize') {
+      const tip = document.createElement('div')
+      tip.className = 'help-tip'
+      tip.textContent =
+        'Bind Ctrl+Shift+` in Steam Input to restore with the controller'
+      panel.appendChild(tip)
+    }
+  }
+
   backdrop.appendChild(panel)
   return backdrop
 }
@@ -919,7 +972,8 @@ function handleAction(action: InputAction): void {
         void window.api.toggleVisibility().catch(() => {})
         return
       case 'minimize':
-        void window.api.collapseToggle().catch(() => {})
+        if (loadParkMode() === 'dot') void window.api.collapseToggle().catch(() => {})
+        else void window.api.minimize().catch(() => {})
         return
       default:
         return
@@ -959,7 +1013,8 @@ function handleAction(action: InputAction): void {
         void window.api.toggleVisibility().catch(() => {})
         return
       case 'minimize':
-        void window.api.collapseToggle().catch(() => {})
+        if (loadParkMode() === 'dot') void window.api.collapseToggle().catch(() => {})
+        else void window.api.minimize().catch(() => {})
         return
       default:
         return
@@ -1014,7 +1069,8 @@ function handleAction(action: InputAction): void {
       void window.api.toggleVisibility().catch(() => {})
       break
     case 'minimize':
-      void window.api.collapseToggle().catch(() => {})
+      if (loadParkMode() === 'dot') void window.api.collapseToggle().catch(() => {})
+      else void window.api.minimize().catch(() => {})
       break
     case 'zoom':
       scale = adjustScale(scale, action.direction)

@@ -708,3 +708,11 @@ body {
 .dot--connected { background: #23a559; }
 .dot--connecting { background: #f0b232; }
 .dot--disconnected { background: #4e5058; }
+
+/* Tip line under the Minimize park-mode option. */
+.help-tip {
+  font-size: 0.55rem;
+  color: var(--fg-muted);
+  padding: 0.1rem 0.2rem 0.3rem 1.4rem;
+  line-height: 1.4;
+}
