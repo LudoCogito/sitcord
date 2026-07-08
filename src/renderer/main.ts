@@ -667,7 +667,7 @@ function renderHelpDrawer(mode: 'menu' | 'channels'): HTMLElement {
       const tip = document.createElement('div')
       tip.className = 'help-tip'
       tip.textContent =
-        'Bind Ctrl+Shift+` in Steam Input to restore with the controller'
+        'Bind Ctrl/Cmd+Shift+` in Steam Input to restore with the controller'
       panel.appendChild(tip)
     }
   }

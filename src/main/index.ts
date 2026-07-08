@@ -283,7 +283,12 @@ function createWindow(store: AppStore): BrowserWindow {
   })
 
   win.on('close', () => {
-    store.setWindowBounds(win.getBounds())
+    const bounds = win.getBounds()
+    if (windowCollapsed && savedWindowSize) {
+      store.setWindowBounds({ ...bounds, width: savedWindowSize.width, height: savedWindowSize.height })
+    } else {
+      store.setWindowBounds(bounds)
+    }
   })
 
   // Let the renderer know when the window parks in the Dock (minimize) or
