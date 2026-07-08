@@ -61,9 +61,15 @@ function appIconPath(): string | null {
 }
 
 function showWindow(window: BrowserWindow): void {
+  if (windowCollapsed) expandFromDot(window)
   if (window.isMinimized()) window.restore()
+  // Make the window appear on whatever Space is currently active (including
+  // Steam Big Picture's fullscreen Space) so Resume brings it to the front.
+  // Cleared on hide so the window doesn't leak across Spaces while parked.
+  window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
   window.show()
   window.focus()
+  window.setVisibleOnAllWorkspaces(false)
 }
 
 function toggleVisibility(window: BrowserWindow): void {
@@ -86,6 +92,23 @@ function toggleMinimize(window: BrowserWindow): void {
   } else {
     window.minimize()
   }
+}
+
+function collapseToDot(win: BrowserWindow): void {
+  const [width, height] = win.getSize()
+  savedWindowSize = { width, height }
+  win.setSize(DOT_SIZE, DOT_SIZE)
+  windowCollapsed = true
+  if (!win.isDestroyed()) win.webContents.send(IPC.WINDOW_COLLAPSED, true)
+}
+
+function expandFromDot(win: BrowserWindow): void {
+  const w = savedWindowSize?.width ?? DEFAULT_WIDTH
+  const h = savedWindowSize?.height ?? DEFAULT_HEIGHT
+  win.setSize(w, h)
+  savedWindowSize = null
+  windowCollapsed = false
+  if (!win.isDestroyed()) win.webContents.send(IPC.WINDOW_COLLAPSED, false)
 }
 
 // Best-effort launch of the Discord desktop client. The RPC reconnect loop
@@ -136,6 +159,10 @@ let lastUpdateStatus: UpdateStatus | null = null
 // Last critical error pushed, replayed to a freshly (re)opened window so a
 // reopened window can still show/submit it.
 let lastErrorReport: ErrorReport | null = null
+// Collapse-to-dot state: true while the window is in its 52px dot form.
+let windowCollapsed = false
+// Full dimensions saved when collapsing so they can be restored exactly.
+let savedWindowSize: { width: number; height: number } | null = null
 
 // Single funnel for state pushes. Guards against a destroyed window (the bug
 // behind "Object has been destroyed" on retry after a close/reopen).
@@ -200,6 +227,7 @@ const DEFAULT_WIDTH = 460
 const DEFAULT_HEIGHT = 760
 // Gap from the screen edge for the first-launch position.
 const EDGE_MARGIN = 16
+const DOT_SIZE = 52
 
 // First-launch home: tucked into the top-right corner of the primary display's
 // work area (which excludes the taskbar/dock). After the user drags it, the
@@ -320,6 +348,11 @@ function startService(store: AppStore): DiscordService {
   )
   ipcMain.handle(IPC.WINDOW_TOGGLE, () => toggleVisibility(ensureWindow()))
   ipcMain.handle(IPC.WINDOW_MINIMIZE, () => toggleMinimize(ensureWindow()))
+  ipcMain.handle(IPC.WINDOW_COLLAPSE_TOGGLE, () => {
+    const win = ensureWindow()
+    if (windowCollapsed) expandFromDot(win)
+    else collapseToDot(win)
+  })
   ipcMain.handle(IPC.LAUNCH_DISCORD, () => launchDiscord())
   ipcMain.handle(IPC.RETRY_CONNECTION, () => service.retry())
   ipcMain.handle(IPC.ERROR_SUBMIT, (_event, report: ErrorReport) => submitReport(report))
